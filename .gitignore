@@ -1,0 +1,57 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyc
+.Python
+
+# Virtual environments
+venv/
+env/
+.env/
+ENV/
+
+# Runtime log files — generated when you run the project
+alerts.log
+data/sample_logs/monitor.log
+data/sample_logs/monitor_v3.log
+data/sample_logs/api.log
+data/sample_logs/siem_alerts.log
+data/sample_logs/siem_alerts.json
+data/sample_logs/siem_alerts.cef
+data/sample_logs/siem_incidents.json
+data/sample_logs/alerts.json
+data/sample_logs/attack_sim.json
+
+# Backend duplicate logs
+backend/data/
+
+# Simulator output — .locked files are test artifacts, not source code
+honeypot/**/*.locked
+honeypot/.sim_manifest.json
+honeypot/**/README_DECRYPT.txt
+
+# Wireshark captures
+*.pcap
+*.pcapng
+data/sample_logs/capture.pcap
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE folders
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
