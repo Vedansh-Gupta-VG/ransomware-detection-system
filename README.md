@@ -11,14 +11,14 @@
 ## Core Capabilities
 
 | Module | Capability |
-|---|---|---|
-| Honeypot | 3 flat files | Nested dirs, 6 file types, realistic names |
-| Simulator | 3 phases, random bytes | Partial encryption, extension rename, CPU spike, audit log |
-| Detection | Single entropy score | BehavioralEngine: sliding window + baseline + signal correlation |
-| Monitor | Flat dir only | Recursive, rename/extension-change detection |
-| SIEM | CEF only | JSON structured + CEF + incident correlation |
-| Dashboard | 7 panels | 8 panels + incident panel + correlation flags |
-| Network | pcap parser | Live psutil + pcap + DGA detection + network_score |
+|---|---|
+| Honeypot | Nested dirs, 6 file types, realistic names |
+| Simulator | Partial encryption, extension rename, CPU spike, audit log |
+| Detection | BehavioralEngine: sliding window + baseline + signal correlation |
+| Monitor | Recursive, rename/extension-change detection |
+| SIEM | JSON structured + CEF + incident correlation |
+| Dashboard | 8 panels + incident panel + correlation flags |
+| Network | Live psutil + pcap + DGA detection + network_score |
 
 ---
 
