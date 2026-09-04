@@ -92,7 +92,7 @@ def aggregate_window(group: pd.DataFrame, label: int) -> dict:
     total_bytes  = group["size_bytes"].sum()
     write_mb     = (total_bytes / 1_048_576) / WINDOW_SEC   # MB/s
 
-    # LBA variance — high variance = random access (typical of encryption sweep)
+    # LBA variance - high variance = random access (typical of encryption sweep)
     lba_var = float(group["lba"].var()) if n > 1 else 0.0
 
     entropy_max = float(np.max(ent)) if n > 0 else 0.0
@@ -111,12 +111,12 @@ def aggregate_window(group: pd.DataFrame, label: int) -> dict:
     cpu_noise = np.random.normal(0, 3)
     cpu       = float(np.clip(cpu_base + cpu_noise, 0, 100))
 
-    # Files modified in 3s — proxy: events per 3s window + scaling for batch IO
+    # Files modified in 3s - proxy: events per 3s window + scaling for batch IO
     mods_3s   = int(n * 3 / WINDOW_SEC)
     if write_mb > 10 and entropy_max > 7.0:
         mods_3s += np.random.randint(1, 5)
 
-    # High-entropy file count — proxy from entropy distribution
+    # High-entropy file count - proxy from entropy distribution
     high_ent  = int((ent > 0.875).sum())    # 0.875 normalized = 7.0 bits
 
     return {
@@ -227,7 +227,7 @@ def main():
     final.to_csv(args.output, index=False)
 
     csv_size = os.path.getsize(args.output) / 1_048_576
-    print(f"\n✓ Dataset saved: {args.output}")
+    print(f"\nOK Dataset saved: {args.output}")
     print(f"  Rows    : {len(final):,}")
     print(f"  Benign  : {(final['label']==0).sum():,}")
     print(f"  Ransom  : {(final['label']==1).sum():,}")

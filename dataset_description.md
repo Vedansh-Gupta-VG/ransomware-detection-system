@@ -1,8 +1,8 @@
-# Dataset Description — data/dataset.csv
+# Dataset Description - data/dataset.csv
 
 ## Source
 
-**Primary dataset:** RanSAP — Ransomware Storage Access Patterns  
+**Primary dataset:** RanSAP - Ransomware Storage Access Patterns  
 Hirano, M., Hodota, R., & Kobayashi, R. (2022).  
 *Forensic Science International: Digital Investigation*, 40, 301338.  
 DOI: https://doi.org/10.1016/j.fsidi.2022.301338  
@@ -18,7 +18,7 @@ unix_time_sec, unix_time_ns, LBA, size_bytes, entropy_normalized
 We aggregate raw events into **30-second time windows** using `ml/preprocess_ransap.py`,
 computing per-window behavioral features that match the project's detection model.
 
-## Column Definitions (Table 3.1 — Chapter 3)
+## Column Definitions (Table 3.1 - Chapter 3)
 
 | Attribute | Description | Type | Range |
 |---|---|---|---|
@@ -31,7 +31,7 @@ computing per-window behavioral features that match the project's detection mode
 | `cpu_percent` | CPU usage percentage of the monitored process | float | 0.0–100.0 |
 | `file_mod_count_3s` | Count of file modification events in any 3-second sub-window | int | 0–50 |
 | `files_with_entropy_gt7` | Number of files whose entropy exceeds 7.0 bits (0.875 normalized) | int | 0–100 |
-| `lba_variance` | Variance of Logical Block Addresses — random LBA = sequential overwrite sweep | float | ≥ 0 |
+| `lba_variance` | Variance of Logical Block Addresses - random LBA = sequential overwrite sweep | float | ≥ 0 |
 | `label` | Ground truth: 0 = benign, 1 = ransomware | int | {0, 1} |
 
 ## Label Criteria

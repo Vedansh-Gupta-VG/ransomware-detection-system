@@ -1,7 +1,7 @@
 """
 tools/network_monitor.py
 =========================
-Network behavioral monitor — generates network_score for the risk formula.
+Network behavioral monitor - generates network_score for the risk formula.
 
 Detects:
   - Suspicious outbound connections (known C2 ports)
@@ -14,7 +14,7 @@ Output:
   network_score: float 0.0–1.0  (fed into BehavioralEngine.ingest())
   NetworkAlert: structured object with findings
 
-Uses psutil for connection enumeration (no raw sockets — works unprivileged).
+Uses psutil for connection enumeration (no raw sockets - works unprivileged).
 Optional dpkt integration for pcap-level analysis when Wireshark capture exists.
 """
 
@@ -48,7 +48,7 @@ C2_PORTS = {
     49152, 49153,           # ephemeral C2 sometimes used by LockBit
 }
 
-# Private IP ranges — connections OUTSIDE these are external/suspicious in isolated lab
+# Private IP ranges - connections OUTSIDE these are external/suspicious in isolated lab
 PRIVATE_RANGES = [
     (0x0A000000, 0xFF000000),   # 10.0.0.0/8
     (0xAC100000, 0xFFF00000),   # 172.16.0.0/12

@@ -116,7 +116,7 @@ def emit_json_alert(alert_data: dict) -> dict:
     Emit a structured JSON alert.
 
     Args:
-        alert_data: Any dict — typically Alert.to_dict() from behavioral_engine.py
+        alert_data: Any dict - typically Alert.to_dict() from behavioral_engine.py
 
     Returns:
         The enriched alert dict that was written.

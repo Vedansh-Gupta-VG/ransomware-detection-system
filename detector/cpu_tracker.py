@@ -28,8 +28,8 @@ except ImportError:
 log = logging.getLogger("ransomshield.cpu_tracker")
 
 # Thresholds derived from RanSAP dataset analysis
-CPU_SPIKE_THRESHOLD   = 40.0   # % — ransomware typically runs 40–95% during encryption
-CPU_SPIKE_DURATION    = 2.0    # seconds — must be sustained to count
+CPU_SPIKE_THRESHOLD   = 40.0   # % - ransomware typically runs 40–95% during encryption
+CPU_SPIKE_DURATION    = 2.0    # seconds - must be sustained to count
 SAMPLE_INTERVAL       = 0.5    # seconds between samples
 
 

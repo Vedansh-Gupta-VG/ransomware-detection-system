@@ -1,7 +1,7 @@
 """
 detector/entropy.py
 ====================
-Shannon entropy calculation engine — upgraded from v1.
+Shannon entropy calculation engine - upgraded from v1.
 
 Changes over original entropy.py:
   - calculate_entropy_evolution()  : 10-point sliding window over time
@@ -121,7 +121,7 @@ def calculate_entropy_evolution(
     Captures entropy of a file at N points over time (normalized 0–1).
 
     In live monitoring, the file changes between reads (ransomware is writing).
-    This gives us the SLOPE of entropy — a key feature distinguishing ransomware
+    This gives us the SLOPE of entropy - a key feature distinguishing ransomware
     (sharp rising slope) from legitimate encryption (gradual or stable).
 
     Args:

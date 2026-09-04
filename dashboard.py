@@ -171,7 +171,7 @@ with st.sidebar:
     monitor_on  = os.path.exists(LOG_CSV)
     model_on    = os.path.exists("ml/model.pkl")
     st.markdown(f"**Monitor** {' Active' if monitor_on else ' Offline'}")
-    st.markdown(f"**ML Model** {' Loaded' if model_on else '⚠️ Not trained'}")
+    st.markdown(f"**ML Model** {' Loaded' if model_on else 'Not trained'}")
 
     st.markdown("---")
     st.markdown("**Quick Actions**")
@@ -180,7 +180,7 @@ with st.sidebar:
         subprocess.Popen(["python", "simulator/advanced_attack.py", "--phase", "2"])
         st.success("Simulation started!")
 
-    if st.button("🔄 Reset All Data"):
+    if st.button("Reset All Data"):
         for f in [ALERTS_LOG, JSON_ALERTS, INCIDENTS_LOG, LOG_CSV]:
             if os.path.exists(f):
                 open(f, "w").close()
@@ -441,7 +441,7 @@ st.divider()
 # ═══════════════════════════════════════════════════════════════════════════════
 # Row 5: Incident panel
 # ═══════════════════════════════════════════════════════════════════════════════
-st.markdown('<div class="rs-section">🗂️ Correlated Incidents</div>', unsafe_allow_html=True)
+st.markdown('<div class="rs-section">Correlated Incidents</div>', unsafe_allow_html=True)
 if incidents:
     for inc in reversed(incidents[-5:]):
         sev  = inc.get("severity", "LOW")

@@ -11,7 +11,7 @@ env/
 .env/
 ENV/
 
-# Runtime log files — generated when you run the project
+# Runtime log files - generated when you run the project
 alerts.log
 data/sample_logs/monitor.log
 data/sample_logs/monitor_v3.log
@@ -26,10 +26,8 @@ data/sample_logs/attack_sim.json
 # Backend duplicate logs
 backend/data/
 
-# Simulator output — .locked files are test artifacts, not source code
-honeypot/**/*.locked
-honeypot/.sim_manifest.json
-honeypot/**/README_DECRYPT.txt
+# Simulator output - entire honeypot/ directory is runtime generated, never committed
+honeypot/
 
 # Wireshark captures
 *.pcap

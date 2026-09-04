@@ -1,7 +1,7 @@
 """
 detector/monitor.py  
 ==========================
-Live monitoring engine — upgraded to use BehavioralEngine multi-signal scoring.
+Live monitoring engine - upgraded to use BehavioralEngine multi-signal scoring.
 
 New in v3 vs v2:
   - Recursive honeypot watching (nested directory support)
@@ -40,7 +40,7 @@ LOG_CSV           = "data/sample_logs/monitor.log"
 ALERTS_LOG        = "alerts.log"
 JSON_ALERTS_LOG   = "data/sample_logs/alerts.json"
 MODEL_PATH        = "ml/model.pkl"
-API_BASE          = "http://localhost:8000"
+API_BASE          = os.environ.get("RANSOMSHIELD_API_BASE", "http://localhost:8000")
 ENTROPY_THRESHOLD = 6.5
 WINDOW_SEC        = 30.0
 ENTROPY_WIN_SIZE  = 30
@@ -78,8 +78,8 @@ def load_model():
         try:
             return joblib.load(MODEL_PATH)
         except Exception as e:
-            log.warning("Model load failed: %s — rule-based fallback", e)
-    log.warning("No model.pkl — rule-based scoring. Run: python ml/train_model.py")
+            log.warning("Model load failed: %s - rule-based fallback", e)
+    log.warning("No model.pkl - rule-based scoring. Run: python ml/train_model.py")
     return None
 
 
@@ -96,7 +96,7 @@ def log_to_csv(row: dict):
 
 
 def log_alert_legacy(file_path: str, entropy: float, alert_type: str):
-    """Legacy format — keeps dashboard backward compatibility."""
+    """Legacy format - keeps dashboard backward compatibility."""
     ts = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     with open(ALERTS_LOG, "a") as f:
         f.write(f"{ts},{file_path},{entropy:.2f},{alert_type}\n")
@@ -140,7 +140,7 @@ class HoneypotHandler(FileSystemEventHandler):
 
     def on_moved(self, event):
         """
-        Rename detection — one of the strongest ransomware behavioral IOCs.
+        Rename detection - one of the strongest ransomware behavioral IOCs.
         LockBit appends .lockbit, Ryuk appends .RYK, STOP appends .STOP etc.
         Any extension change from a document type triggers immediate analysis.
         """
@@ -164,7 +164,7 @@ class HoneypotHandler(FileSystemEventHandler):
             return
         fname = os.path.basename(event.src_path).lower()
         if fname in RANSOM_NOTE_NAMES:
-            log.critical(" RANSOM NOTE CREATED: %s — late-stage ransomware IOC", event.src_path)
+            log.critical(" RANSOM NOTE CREATED: %s - late-stage ransomware IOC", event.src_path)
         self._process_event(event.src_path)
 
     def on_modified(self, event):
@@ -319,7 +319,7 @@ def main():
     observer.start()
 
     print("\n" + "═" * 65)
-    print("  RansomShield Monitor v3 — Active")
+    print("  RansomShield Monitor v3 - Active")
     print(f"  Watching : {os.path.abspath(args.folder)}  (recursive)")
     print(f"  Engine   : BehavioralEngine (sliding {WINDOW_SEC}s window)")
     print(f"  Model    : {'ML (RF+ISO)' if model_bundle else 'rule-based fallback'}")

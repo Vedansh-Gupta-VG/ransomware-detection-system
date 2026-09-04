@@ -1,5 +1,5 @@
 """
-simulator/advanced_attack.py  (v3 — production EDR-grade)
+simulator/advanced_attack.py  (v3 - production EDR-grade)
 ===========================================================
 Staged ransomware behavior simulator for detection testing.
 
@@ -8,12 +8,12 @@ directory and does not execute any real malware or cryptographic operations.
 Purpose: generate realistic behavioral signals to validate detection engine.
 
 Attack phases:
-  1. Recon      — filesystem walk, file-type fingerprinting
-  2. Simulation — file modification with entropy increase + extension rename
-  3. Cleanup    — drop ransom note, write manifest
+  1. Recon      - filesystem walk, file-type fingerprinting
+  2. Simulation - file modification with entropy increase + extension rename
+  3. Cleanup    - drop ransom note, write manifest
 
 Behavioral realism:
-  - Partial-bytes modification (LockBit 3.0 style — first N bytes only)
+  - Partial-bytes modification (LockBit 3.0 style - first N bytes only)
   - Extension renaming (.locked suffix, like Ryuk)
   - Burst I/O with configurable chunk size
   - CPU-intensive work simulation (triggers cpu_tracker alerts)
@@ -75,7 +75,7 @@ def _delay(cfg: dict):
 
 def _cpu_work(duration_sec: float):
     """
-    CPU-intensive busy loop — generates a sustained CPU spike that triggers
+    CPU-intensive busy loop - generates a sustained CPU spike that triggers
     cpu_tracker.CPUTracker spike detection. Uses integer arithmetic only.
     """
     end = time.time() + duration_sec
@@ -143,10 +143,10 @@ def _modify_file(path: str, cfg: dict) -> dict:
         if mode == "full_random":
             modified = os.urandom(orig_size)
         elif mode == "xor_pattern":
-            # XOR with repeating 32-byte pattern — detectable but less extreme than random
+            # XOR with repeating 32-byte pattern - detectable but less extreme than random
             key = bytes([i * 7 % 256 for i in range(32)])
             modified = bytes(b ^ key[i % 32] for i, b in enumerate(original))
-        else:  # partial — most realistic
+        else:  # partial - most realistic
             head = os.urandom(min(partial, orig_size))
             modified = head + original[len(head):]
 
@@ -184,7 +184,7 @@ def phase2_simulate(targets: list[str], cfg: dict):
         success_count += int(result.get("success", False))
         _delay(cfg)
 
-        # Burst pause — simulates C2 check-in between batches
+        # Burst pause - simulates C2 check-in between batches
         if (i + 1) % cfg["burst_size"] == 0:
             _audit("BURST_PAUSE", {"files_done": i + 1, "pause_sec": cfg["burst_pause_sec"]})
             time.sleep(cfg["burst_pause_sec"])
@@ -196,7 +196,7 @@ def phase2_simulate(targets: list[str], cfg: dict):
 # ── Phase 3: Cleanup ──────────────────────────────────────────────────────────
 
 RANSOM_NOTE = """\
-=== [SIMULATION ONLY — NOT REAL RANSOMWARE] ===
+=== [SIMULATION ONLY - NOT REAL RANSOMWARE] ===
 
 Your files have been renamed with extension: {extension}
 This is a controlled ransomware detection test by RansomShield.
@@ -248,7 +248,7 @@ def phase3_cleanup(targets: list[str], cfg: dict):
 # ── Entry point ───────────────────────────────────────────────────────────────
 
 def main():
-    parser = argparse.ArgumentParser(description="RansomShield Simulator — SAFE simulation only")
+    parser = argparse.ArgumentParser(description="RansomShield Simulator - SAFE simulation only")
     parser.add_argument("--phase",    type=int, default=0,
                         help="0=all, 1=recon, 2=modify, 3=cleanup")
     parser.add_argument("--delay",    type=int, default=200)
@@ -267,7 +267,7 @@ def main():
     }
 
     print("=" * 62)
-    print("  RansomShield Simulator — SAFE SIMULATION ONLY")
+    print("  RansomShield Simulator - SAFE SIMULATION ONLY")
     print("=" * 62)
     print(f"  Honeypot : {os.path.abspath(cfg['honeypot_dir'])}")
     print(f"  Mode     : {cfg['modification_mode']}")
@@ -301,7 +301,7 @@ def main():
 
     finally:
         _save_audit(cfg["log_file"])
-        print(f"\n✓ Done. Audit: {cfg['log_file']}")
+        print(f"\nOK Done. Audit: {cfg['log_file']}")
         print("  Check the monitor terminal and dashboard for triggered alerts.")
 
 

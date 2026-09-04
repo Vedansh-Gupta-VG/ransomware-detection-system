@@ -1,7 +1,7 @@
 """
 detector/behavioral_engine.py
 ==============================
-Unified behavioral detection engine — the analytical core of RansomShield.
+Unified behavioral detection engine - the analytical core of RansomShield.
 
 Implements the full risk scoring formula:
   risk_score = w1*entropy + w2*io_rate + w3*cpu_usage
@@ -144,7 +144,7 @@ class SlidingWindow:
         return sum((x - m) ** 2 for x in v) / len(v)
 
     def slope(self) -> float:
-        """Linear regression slope — positive = rising signal."""
+        """Linear regression slope - positive = rising signal."""
         v = self.values()
         n = len(v)
         if n < 2:
@@ -181,7 +181,7 @@ class BaselineModel:
     """
 
     def __init__(self, alpha: float = 0.05):
-        # alpha: EMA smoothing factor — lower = slower adaptation to new values
+        # alpha: EMA smoothing factor - lower = slower adaptation to new values
         self._alpha  = alpha
         self._means: dict[str, float] = {}
         self._vars:  dict[str, float] = {}
@@ -209,7 +209,7 @@ class BaselineModel:
         0 = within normal range, 1 = extreme outlier.
         """
         if signal_name not in self._means or self._n[signal_name] < 5:
-            # Not enough data — treat as baseline
+            # Not enough data - treat as baseline
             return 0.0
 
         mean = self._means[signal_name]
@@ -356,7 +356,7 @@ class BehavioralEngine:
                network_score:   float = 0.0) -> Alert:
         """
         Ingest one behavioral reading and return a scored Alert.
-        Thread-safe — can be called from watchdog event threads.
+        Thread-safe - can be called from watchdog event threads.
         """
         now = time.time()
 

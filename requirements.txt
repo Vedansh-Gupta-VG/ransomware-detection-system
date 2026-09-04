@@ -1,4 +1,4 @@
-# RansomShield v3 — Python Dependencies
+# RansomShield v3 - Python Dependencies
 # Install: pip install -r requirements.txt
 # Python: 3.11+  |  OS: Windows 11  |  No GPU required
 

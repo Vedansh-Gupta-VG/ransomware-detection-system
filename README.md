@@ -110,7 +110,7 @@ pip install -r requirements.txt
 
 ### 2. Generate honeypot filesystem
 ```bash
-python honeypot/generate_honeypot.py --files 40 --min-depth 2 --max-depth 4
+python generate_honeypot.py --files 40 --min-depth 2 --max-depth 4
 ```
 
 ### 3. Start monitoring (Terminal 1)
@@ -207,9 +207,8 @@ ransomshield_v3/
 │   ├── fingerprint.py                 # ML feature vector builder
 │   ├── behavioral_engine.py           # BehavioralEngine (NEW v3)
 │   └── monitor.py                     # Live monitor v3 (recursive + rename)
-├── honeypot/
-│   ├── generate_honeypot.py           # Nested filesystem generator (NEW v3)
-│   └── [generated files]
+├── honeypot/                          # Runtime only - gitignored, created by generate_honeypot.py
+├── generate_honeypot.py               # Nested decoy filesystem generator
 ├── ml/
 │   ├── preprocess_ransap.py           # RanSAP → dataset.csv
 │   ├── train_model.py                 # RF + IsolationForest training

@@ -3,7 +3,7 @@
   "precision": 0.9792,
   "recall": 0.94,
   "f1_score": 0.9592,
-  "roc_auc": 0.9553,
+  "roc_auc": 0.9549,
   "cv_f1_mean": 0.961,
   "cv_f1_std": 0.0226,
   "false_positive_rate": 0.0213,

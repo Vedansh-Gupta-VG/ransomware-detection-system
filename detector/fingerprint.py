@@ -1,7 +1,7 @@
 """
 detector/fingerprint.py
 ========================
-Execution Fingerprint — aggregates all behavioral signals into one scored object.
+Execution Fingerprint - aggregates all behavioral signals into one scored object.
 
 The "execution fingerprint" is the core concept of this project:
   A multi-dimensional behavioral vector that distinguishes malicious encryption

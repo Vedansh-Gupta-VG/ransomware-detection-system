@@ -13,10 +13,10 @@ PURPOSE:
   we create a stronger multi-layer detection fingerprint.
 
 WHAT THIS MODULE DOES:
-  1. parse_pcap()      — parse a Wireshark .pcap file, extract C2 indicators
-  2. detect_beaconing() — identify regular-interval DNS/HTTP beacons
-  3. detect_exfiltration() — flag large outbound bursts before encryption
-  4. correlate_with_alert() — match network IOCs to a process alert
+  1. parse_pcap()      - parse a Wireshark .pcap file, extract C2 indicators
+  2. detect_beaconing() - identify regular-interval DNS/HTTP beacons
+  3. detect_exfiltration() - flag large outbound bursts before encryption
+  4. correlate_with_alert() - match network IOCs to a process alert
 
 USAGE (in report Section 3.5):
   "Wireshark is used to capture network traffic during simulated ransomware
@@ -78,8 +78,8 @@ def domain_entropy(domain: str) -> float:
     Legitimate domains have low entropy (readable words).
 
     Example:
-      google.com     → entropy ≈ 2.75 (LOW — legitimate)
-      x7k2mq9p.onion → entropy ≈ 3.82 (HIGH — DGA indicator)
+      google.com     → entropy ≈ 2.75 (LOW - legitimate)
+      x7k2mq9p.onion → entropy ≈ 3.82 (HIGH - DGA indicator)
     """
     label = domain.split(".")[0].lower()
     if not label:
