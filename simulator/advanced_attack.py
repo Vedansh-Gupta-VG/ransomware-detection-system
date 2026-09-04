@@ -52,7 +52,7 @@ AUDIT_LOG: list[dict] = []
 
 def _audit(event_type: str, details: dict):
     entry = {
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
         "event_type": event_type,
         **details,
     }
@@ -216,7 +216,7 @@ def phase3_cleanup(targets: list[str], cfg: dict):
 
     dirs = set(os.path.dirname(t) for t in targets)
     sim_id = random.randint(100000, 999999)
-    ts = datetime.datetime.utcnow().isoformat()
+    ts = datetime.datetime.now(datetime.timezone.utc).isoformat()
 
     for d in dirs:
         note_path = os.path.join(d, "README_DECRYPT.txt")
@@ -248,7 +248,7 @@ def phase3_cleanup(targets: list[str], cfg: dict):
 # ── Entry point ───────────────────────────────────────────────────────────────
 
 def main():
-    parser = argparse.ArgumentParser(description="RansomShield Simulator v3 — SAFE simulation only")
+    parser = argparse.ArgumentParser(description="RansomShield Simulator — SAFE simulation only")
     parser.add_argument("--phase",    type=int, default=0,
                         help="0=all, 1=recon, 2=modify, 3=cleanup")
     parser.add_argument("--delay",    type=int, default=200)
@@ -267,7 +267,7 @@ def main():
     }
 
     print("=" * 62)
-    print("  RansomShield Simulator v3 — SAFE SIMULATION ONLY")
+    print("  RansomShield Simulator — SAFE SIMULATION ONLY")
     print("=" * 62)
     print(f"  Honeypot : {os.path.abspath(cfg['honeypot_dir'])}")
     print(f"  Mode     : {cfg['modification_mode']}")

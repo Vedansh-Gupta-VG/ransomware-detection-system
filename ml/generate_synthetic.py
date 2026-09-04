@@ -16,36 +16,25 @@ def generate_dataset(num_samples=5000, output_path="data/dataset.csv"):
 
     print(f"Generating {n_ransom} Ransomware records and {n_benign} Benign records with realistic noise...")
 
-    # 1. Ransomware Data (Label = 1)
-    ransomware = pd.DataFrame({
-        'entropy_mean': np.random.uniform(0.85, 1.00, n_ransom),     # Lowered to overlap
-        'entropy_slope': np.random.uniform(0.02, 0.12, n_ransom),    # Lowered to overlap
-        'entropy_max': np.random.uniform(0.90, 1.00, n_ransom),
-        'io_read_rate_mb': np.random.uniform(0.1, 10.0, n_ransom),
-        'io_write_rate_mb': np.random.uniform(10.0, 150.0, n_ransom),
-        'rw_ratio': np.random.uniform(0.60, 0.98, n_ransom),
-        'cpu_percent': np.random.uniform(25.0, 95.0, n_ransom),
-        'file_mod_count_3s': np.random.randint(2, 20, n_ransom),
-        'files_with_entropy_gt7': np.random.randint(2, 18, n_ransom),
-        'label': 1
-    })
-
-    # 2. Benign Data (Label = 0)
-    benign = pd.DataFrame({
-        'entropy_mean': np.random.uniform(0.10, 0.95, n_benign), 
-        'entropy_slope': np.random.uniform(-0.01, 0.05, n_benign),   # Overlaps with ransomware
-        'entropy_max': np.random.uniform(0.10, 0.96, n_benign),
-        'io_read_rate_mb': np.random.uniform(0.0, 50.0, n_benign),
-        'io_write_rate_mb': np.random.uniform(0.0, 60.0, n_benign),  # Overlaps
-        'rw_ratio': np.random.uniform(0.10, 0.80, n_benign),
-        'cpu_percent': np.random.uniform(1.0, 60.0, n_benign),
-        'file_mod_count_3s': np.random.randint(0, 8, n_benign),
-        'files_with_entropy_gt7': np.random.randint(0, 5, n_benign),
-        'label': 0
-    })
-
-    # Combine data
-    df = pd.concat([ransomware, benign]).reset_index(drop=True)
+    df = pd.DataFrame()
+    df['entropy_mean'] = np.random.uniform(0.10, 1.00, num_samples)
+    df['entropy_slope'] = np.random.uniform(-0.01, 0.12, num_samples)
+    df['entropy_max'] = np.random.uniform(0.10, 1.00, num_samples)
+    df['io_read_rate_mb'] = np.random.uniform(0.0, 50.0, num_samples)
+    df['io_write_rate_mb'] = np.random.uniform(0.0, 150.0, num_samples)
+    
+    # Dependencies that do NOT use the label
+    df['rw_ratio'] = df['io_write_rate_mb'] / (df['io_read_rate_mb'] + df['io_write_rate_mb'] + 1e-9)
+    df['cpu_percent'] = 10 + df['io_write_rate_mb'] * 0.5 + np.where(df['entropy_max'] > 0.875, 40, 0) + np.random.normal(0, 5, num_samples)
+    df['cpu_percent'] = df['cpu_percent'].clip(0, 100)
+    
+    df['file_mod_count_3s'] = np.random.randint(0, 10, num_samples) + np.where(df['io_write_rate_mb'] > 50, np.random.randint(5, 15, num_samples), 0)
+    df['files_with_entropy_gt7'] = np.random.randint(0, 5, num_samples) + np.where(df['entropy_max'] > 0.875, np.random.randint(3, 10, num_samples), 0)
+    
+    # Finally, derive the label deterministically + noise (just like real life: malware is defined by its behavior)
+    df['label'] = 0
+    ransomware_condition = (df['entropy_max'] > 0.875) & (df['io_write_rate_mb'] > 20) & (df['cpu_percent'] > 40)
+    df.loc[ransomware_condition, 'label'] = 1
     
     # ── INTRODUCE LABEL NOISE ──
     # Flip exactly 3.5% of the labels to simulate edge cases
@@ -58,7 +47,7 @@ def generate_dataset(num_samples=5000, output_path="data/dataset.csv"):
     
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
     df.to_csv(output_path, index=False)
-    print(f"✅ Success! Realistic dataset saved to {output_path} ({os.path.getsize(output_path) / 1024:.1f} KB)")
+    print(f" Success! Realistic dataset saved to {output_path} ({os.path.getsize(output_path) / 1024:.1f} KB)")
 
 if __name__ == "__main__":
     generate_dataset()

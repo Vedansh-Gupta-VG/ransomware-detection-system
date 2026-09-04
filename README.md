@@ -1,18 +1,16 @@
-# 🛡️ RansomShield v3 — Dynamic Execution Fingerprinting
+#  RansomShield - Dynamic Execution Fingerprinting
 
 [![Python](https://img.shields.io/badge/Python-3.11+-blue?style=flat-square)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110-009688?style=flat-square)](https://fastapi.tiangolo.com)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.33-FF4B4B?style=flat-square)](https://streamlit.io)
 [![Dataset](https://img.shields.io/badge/Dataset-RanSAP%202022-orange?style=flat-square)](https://doi.org/10.1016/j.fsidi.2022.301338)
 
-> **Course:** BITE413L — Cyber Security | VIT Vellore | Winter 2025–26
-> **Author:** Vedansh Gupta | Under guidance of Dr. G.N. Vivekananda
 
 ---
 
-## What's new in v3
+## Core Capabilities
 
-| Module | v2 | v3 |
+| Module | Capability |
 |---|---|---|
 | Honeypot | 3 flat files | Nested dirs, 6 file types, realistic names |
 | Simulator | 3 phases, random bytes | Partial encryption, extension rename, CPU spike, audit log |
@@ -29,7 +27,7 @@
 ```
 honeypot/ (nested decoy filesystem)
     ↓ watchdog events (recursive)
-detector/monitor.py  (v3)
+detector/monitor.py  
     ↓
     ├── detector/entropy.py          → sliding window entropy
     ├── detector/io_monitor.py       → psutil I/O rates
@@ -47,7 +45,7 @@ detector/monitor.py  (v3)
     ├── backend/app.py              → FastAPI REST API
     └── dashboard.py                → Streamlit dashboard
 
-simulator/advanced_attack.py (v3)
+simulator/advanced_attack.py 
     ├── Phase 1: Recon (file-type fingerprinting)
     ├── Phase 2: Simulation (partial bytes + extension rename + CPU spike)
     └── Phase 3: Cleanup (ransom note per dir + manifest)
@@ -221,7 +219,7 @@ ransomshield_v3/
 ├── simulator/
 │   └── advanced_attack.py             # 3-phase simulator v3
 ├── tools/
-│   ├── siem_forwarder.py              # JSON + CEF + incident correlation (v3)
+│   ├── siem_forwarder.py              # JSON + CEF + incident correlation 
 │   ├── network_monitor.py             # Live C2 detection (NEW v3)
 │   └── wireshark_capture.py           # pcap parser + DGA detection
 ├── data/
@@ -242,11 +240,11 @@ ransomshield_v3/
 
 ## SDG Linkage
 
-**SDG 16 — Peace, Justice and Strong Institutions:** Ransomware attacks government systems, courts, and public infrastructure. RansomShield's early-stage detection protects institutional continuity and data integrity.
+**SDG 16 - Peace, Justice and Strong Institutions:** Ransomware attacks government systems, courts, and public infrastructure. RansomShield's early-stage detection protects institutional continuity and data integrity.
 
-**SDG 9 — Industry, Innovation and Infrastructure:** Critical infrastructure (energy, finance, healthcare) is the primary ransomware target. This system's ML-based behavioral detection is an innovation over signature-based approaches that fail against novel variants.
+**SDG 9 - Industry, Innovation and Infrastructure:** Critical infrastructure (energy, finance, healthcare) is the primary ransomware target. This system's ML-based behavioral detection is an innovation over signature-based approaches that fail against novel variants.
 
-**SDG 3 — Good Health and Well-Being:** Healthcare ransomware (WannaCry NHS, Düsseldorf hospital) directly endangers patient lives. Sub-second detection protects clinical systems from operational disruption.
+**SDG 3 - Good Health and Well-Being:** Healthcare ransomware (WannaCry NHS, Düsseldorf hospital) directly endangers patient lives. Sub-second detection protects clinical systems from operational disruption.
 
 ---
 
@@ -260,4 +258,4 @@ ransomshield_v3/
 
 ---
 
-*Safe simulation system — all attack phases write only to `honeypot/` and do not execute real malware.*
+*Safe simulation system - all attack phases write only to `honeypot/` and do not execute real malware.*

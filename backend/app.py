@@ -4,7 +4,6 @@ RansomShield - FastAPI Backend
 Behavioral ransomware detection via entropy + I/O execution fingerprinting.
 Exposes REST endpoints consumed by the dashboard and external SIEM tools.
 
-Author : Vedansh Gupta | VIT Vellore | BITE413L
 Dataset: RanSAP (Hirano et al., Forensic Science International, 2022)
 """
 
@@ -206,7 +205,7 @@ def analyze(snapshot: ProcessSnapshot):
     result = compute_threat_score(snapshot)
     result["process_name"] = snapshot.process_name
     result["pid"] = snapshot.pid
-    result["timestamp"] = datetime.utcnow().isoformat() + "Z"
+    result["timestamp"] = datetime.now(datetime.timezone.utc).isoformat() + "Z"
     result["snapshot"] = snapshot.dict()
 
     # Auto-log HIGH/CRITICAL alerts
@@ -291,7 +290,7 @@ def get_metrics():
                 "io_write_series": recent["io_write"].dropna().tolist(),
                 "io_read_series": recent["io_read"].dropna().tolist(),
                 "cpu_series": recent["cpu"].dropna().tolist(),
-                "last_updated": datetime.utcnow().isoformat() + "Z",
+                "last_updated": datetime.now(datetime.timezone.utc).isoformat() + "Z",
                 "active_alerts": len([a for a in ALERT_STORE if a["status"] == "ACTIVE"]),
             }
     except Exception as e:
@@ -302,7 +301,7 @@ def get_metrics():
         "io_write_series": [],
         "io_read_series": [],
         "cpu_series": [],
-        "last_updated": datetime.utcnow().isoformat() + "Z",
+        "last_updated": datetime.now(datetime.timezone.utc).isoformat() + "Z",
         "active_alerts": 0,
         "note": "No log data yet – start monitor.py first",
     }
@@ -331,7 +330,7 @@ def simulate(req: SimulateRequest):
         "phase": req.phase,
         "stdout": result.stdout[-2000:],   # last 2000 chars
         "returncode": result.returncode,
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(datetime.timezone.utc).isoformat() + "Z",
     }
 
 
@@ -380,7 +379,7 @@ def health():
         "status": "ok",
         "model_loaded": model_bundle is not None,
         "alert_count": len(ALERT_STORE),
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(datetime.timezone.utc).isoformat() + "Z",
     }
 
 

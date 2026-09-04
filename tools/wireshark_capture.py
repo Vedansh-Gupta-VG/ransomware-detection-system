@@ -34,7 +34,6 @@ NOTE:
   This module uses dpkt for pcap parsing. If tshark is available, it can
   also call it as a subprocess for richer protocol dissection.
 
-Author: Vedansh Gupta | VIT Vellore
 """
 
 import os

@@ -16,7 +16,6 @@ Metrics match RanSAP dataset features:
   read_throughput_Tread    ↔  io_read_rate_mb
   rw_ratio = write / (read + write + 1e-9)
 
-Author: Vedansh Gupta | VIT Vellore
 """
 
 import time

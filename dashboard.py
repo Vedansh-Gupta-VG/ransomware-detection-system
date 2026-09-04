@@ -1,24 +1,24 @@
 """
-dashboard.py  (v3 — production EDR-grade)
+dashboard.py  (production EDR-grade)
 ==========================================
 RansomShield Real-Time Security Dashboard.
 
 Panels:
-  Row 1  — 6 KPI metric cards
-  Row 2  — Entropy timeline (with threshold + slope annotation) + Threat gauge
-  Row 3  — Disk I/O dual-line + CPU timeline + rename/ext-change counters
-  Row 4  — Active alerts table (color-coded) + Feature importance bar
-  Row 5  — Correlation indicators (joint signal flags)
-  Row 6  — Incident panel (grouped HIGH/CRITICAL alert clusters)
-  Row 7  — Forensics log (filterable, exportable)
-  Row 8  — ML performance metrics (for report Chapter 4)
+  Row 1  - 6 KPI metric cards
+  Row 2  - Entropy timeline (with threshold + slope annotation) + Threat gauge
+  Row 3  - Disk I/O dual-line + CPU timeline + rename/ext-change counters
+  Row 4  - Active alerts table (color-coded) + Feature importance bar
+  Row 5  - Correlation indicators (joint signal flags)
+  Row 6  - Incident panel (grouped HIGH/CRITICAL alert clusters)
+  Row 7  - Forensics log (filterable, exportable)
+  Row 8  - ML performance metrics
 
 Data sources:
-  data/sample_logs/monitor.log  — CSV event stream
-  alerts.log                    — legacy CSV (backward compat)
-  data/sample_logs/alerts.json  — JSON structured alerts
-  data/sample_logs/siem_incidents.json — incident clusters
-  ml/results.json               — trained model metrics
+  data/sample_logs/monitor.log  - CSV event stream
+  alerts.log                    - legacy CSV (backward compat)
+  data/sample_logs/alerts.json  - JSON structured alerts
+  data/sample_logs/siem_incidents.json - incident clusters
+  ml/results.json               - trained model metrics
 """
 
 import os
@@ -58,7 +58,7 @@ SEVERITY_COLORS = {
 # ── Page setup ────────────────────────────────────────────────────────────────
 st.set_page_config(
     page_title="RansomShield EDR",
-    page_icon="🛡️",
+    page_icon="",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -70,10 +70,10 @@ st.markdown("""
 <style>
 .rs-header {
     font-size:1.7rem; font-weight:700; letter-spacing:-0.5px;
-    color:#0f172a; border-bottom:3px solid #1e40af;
+    color: inherit; border-bottom:3px solid #1e40af;
     padding-bottom:0.4rem; margin-bottom:1rem;
 }
-.rs-section { font-size:1rem; font-weight:600; color:#1e40af;
+.rs-section { font-size:1rem; font-weight:600; color:#60a5fa;
               margin:0.8rem 0 0.3rem; }
 .kpi-val    { font-size:2rem; font-weight:700; }
 .kpi-lbl    { font-size:0.75rem; color:#64748b; text-transform:uppercase;
@@ -165,27 +165,27 @@ def load_ml_results() -> dict:
 
 # ── Sidebar ────────────────────────────────────────────────────────────────────
 with st.sidebar:
-    st.markdown("### ⚙️ RansomShield EDR")
+    st.markdown("###  RansomShield EDR")
     st.markdown("---")
 
     monitor_on  = os.path.exists(LOG_CSV)
     model_on    = os.path.exists("ml/model.pkl")
-    st.markdown(f"**Monitor** {'🟢 Active' if monitor_on else '🔴 Offline'}")
-    st.markdown(f"**ML Model** {'✅ Loaded' if model_on else '⚠️ Not trained'}")
+    st.markdown(f"**Monitor** {' Active' if monitor_on else ' Offline'}")
+    st.markdown(f"**ML Model** {' Loaded' if model_on else '⚠️ Not trained'}")
 
     st.markdown("---")
     st.markdown("**Quick Actions**")
-    if st.button("🧪 Phase 2 (encrypt)"):
+    if st.button(" Phase 2 (encrypt)"):
         import subprocess
         subprocess.Popen(["python", "simulator/advanced_attack.py", "--phase", "2"])
         st.success("Simulation started!")
 
-    if st.button("🔄 Reset alerts"):
-        for f in [ALERTS_LOG, JSON_ALERTS, INCIDENTS_LOG]:
+    if st.button("🔄 Reset All Data"):
+        for f in [ALERTS_LOG, JSON_ALERTS, INCIDENTS_LOG, LOG_CSV]:
             if os.path.exists(f):
                 open(f, "w").close()
         st.cache_data.clear()
-        st.success("Cleared.")
+        st.success("Cleared all logs and graphs. Waiting for new events...")
 
     st.markdown("---")
     st.markdown("**Filters**")
@@ -198,7 +198,7 @@ with st.sidebar:
 
     st.markdown("---")
     st.caption(f"Refresh: {REFRESH_MS//1000}s  |  {datetime.datetime.now().strftime('%H:%M:%S')}")
-    st.caption("RansomShield v3 · VIT Vellore · BITE413L")
+    st.caption("RansomShield")
 
 
 # ── Load data ──────────────────────────────────────────────────────────────────
@@ -209,12 +209,12 @@ incidents= load_incidents(INCIDENTS_LOG)
 ml_res   = load_ml_results()
 
 alert_count     = int((df_al["alert"] == "RANSOMWARE_ALERT").sum()) if not df_al.empty else 0
-last_score      = float(df["risk_score"].iloc[-1]) if not df.empty and "risk_score" in df.columns else 0.0
-last_entropy = float(df["entropy_bits"].fillna(0).iloc[-1]) if not df.empty else 0
-last_write = float(df["io_write_mb"].fillna(0).iloc[-1]) if not df.empty else 0
-last_cpu = float(df["cpu_percent"].fillna(0).iloc[-1]) if not df.empty else 0
-last_renames = int(df["rename_events"].fillna(0).iloc[-1]) if not df.empty and "rename_events" in df.columns else 0
-last_ext = int(df["ext_changes"].fillna(0).iloc[-1]) if not df.empty and "ext_changes" in df.columns else 0
+last_score      = float(pd.to_numeric(df["risk_score"], errors="coerce").fillna(0).iloc[-1]) if not df.empty and "risk_score" in df.columns else 0.0
+last_entropy = float(pd.to_numeric(df["entropy_bits"], errors="coerce").fillna(0).iloc[-1]) if not df.empty else 0
+last_write = float(pd.to_numeric(df["io_write_mb"], errors="coerce").fillna(0).iloc[-1]) if not df.empty else 0
+last_cpu = float(pd.to_numeric(df["cpu_percent"], errors="coerce").fillna(0).iloc[-1]) if not df.empty else 0
+last_renames = int(pd.to_numeric(df["rename_events"], errors="coerce").fillna(0).iloc[-1]) if not df.empty and "rename_events" in df.columns else 0
+last_ext = int(pd.to_numeric(df["ext_changes"], errors="coerce").fillna(0).iloc[-1]) if not df.empty and "ext_changes" in df.columns else 0
 last_joint_io   = bool(df["joint_entropy_io"].iloc[-1]) if not df.empty and "joint_entropy_io" in df.columns else False
 last_severity   = df["severity"].iloc[-1] if not df.empty and "severity" in df.columns else "LOW"
 
@@ -222,7 +222,7 @@ last_severity   = df["severity"].iloc[-1] if not df.empty and "severity" in df.c
 # ═══════════════════════════════════════════════════════════════════════════════
 # Header
 # ═══════════════════════════════════════════════════════════════════════════════
-st.markdown('<div class="rs-header">🛡️ RansomShield — Dynamic Execution Fingerprinting Dashboard</div>',
+st.markdown('<div class="rs-header"> RansomShield - Dynamic Execution Fingerprinting Dashboard</div>',
             unsafe_allow_html=True)
 
 
@@ -230,9 +230,9 @@ st.markdown('<div class="rs-header">🛡️ RansomShield — Dynamic Execution F
 # Row 1: KPI cards
 # ═══════════════════════════════════════════════════════════════════════════════
 c1,c2,c3,c4,c5,c6 = st.columns(6)
-sc = SEVERITY_COLORS.get(last_severity, "#16a34a")
+sc = SEVERITY_COLORS.get(last_severity, "#4ade80")
 
-def kpi(col, label, value, color="#0f172a"):
+def kpi(col, label, value, color="inherit"):
     with col:
         st.markdown(
             f'<div class="kpi-val" style="color:{color}">{value}</div>'
@@ -241,11 +241,11 @@ def kpi(col, label, value, color="#0f172a"):
         )
 
 kpi(c1, "Risk Score",    f"{last_score:.3f}",       sc)
-kpi(c2, "Entropy (bits)",f"{last_entropy:.3f}",     "#1e40af")
+kpi(c2, "Entropy (bits)",f"{last_entropy:.3f}",     "#60a5fa")
 kpi(c3, "Alerts Fired",  str(alert_count),           "#dc2626" if alert_count else "#16a34a")
 kpi(c4, "Write MB/s",    f"{last_write:.2f}",        "#ea580c")
-kpi(c5, "Renames",       str(last_renames),          "#dc2626" if last_renames > 2 else "#0f172a")
-kpi(c6, "Ext Changes",   str(last_ext),              "#dc2626" if last_ext > 0 else "#0f172a")
+kpi(c5, "Renames",       str(last_renames),          "#ef4444" if last_renames > 2 else "inherit")
+kpi(c6, "Ext Changes",   str(last_ext),              "#ef4444" if last_ext > 0 else "inherit")
 st.divider()
 
 
@@ -255,7 +255,7 @@ st.divider()
 col_ent, col_gauge = st.columns([2, 1])
 
 with col_ent:
-    st.markdown('<div class="rs-section">📈 Entropy Evolution Timeline</div>', unsafe_allow_html=True)
+    st.markdown('<div class="rs-section"> Entropy Evolution Timeline</div>', unsafe_allow_html=True)
     if not df.empty and "entropy_bits" in df.columns and PLOTLY_OK:
         fig = go.Figure()
         fig.add_trace(go.Scatter(
@@ -280,15 +280,15 @@ with col_ent:
         fig.update_layout(height=300, margin=dict(l=20,r=20,t=20,b=20),
                           xaxis_title="Time", yaxis_title="Shannon Entropy (bits)",
                           yaxis=dict(range=[0,8.3]),
-                          plot_bgcolor="white", paper_bgcolor="white", showlegend=False)
-        fig.update_xaxes(showgrid=True, gridcolor="#f1f5f9")
-        fig.update_yaxes(showgrid=True, gridcolor="#f1f5f9")
+                          plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)", showlegend=False)
+        fig.update_xaxes(showgrid=True, gridcolor="#334155")
+        fig.update_yaxes(showgrid=True, gridcolor="#334155")
         st.plotly_chart(fig, use_container_width=True)
     else:
         st.info("No entropy data. Run `python detector/monitor.py`")
 
 with col_gauge:
-    st.markdown('<div class="rs-section">🎯 Risk Score Gauge</div>', unsafe_allow_html=True)
+    st.markdown('<div class="rs-section"> Risk Score Gauge</div>', unsafe_allow_html=True)
     if PLOTLY_OK:
         gauge_val = last_score * 100
         g_color   = sc
@@ -311,10 +311,10 @@ with col_gauge:
         ))
         fig_g.update_layout(height=280, margin=dict(l=10,r=10,t=30,b=10))
         st.plotly_chart(fig_g, use_container_width=True)
-        emoji = {"CRITICAL":"🔴","HIGH":"🟠","MEDIUM":"🟡","LOW":"🟢"}
+        emoji = {"CRITICAL":"","HIGH":"","MEDIUM":"","LOW":""}
         st.markdown(
             f'<div style="text-align:center;font-size:1.2rem;font-weight:700;color:{sc}">'
-            f'{emoji.get(last_severity,"🟢")} {last_severity}</div>',
+            f'{emoji.get(last_severity,"")} {last_severity}</div>',
             unsafe_allow_html=True,
         )
 
@@ -325,7 +325,7 @@ with col_gauge:
 c_io, c_cpu = st.columns(2)
 
 with c_io:
-    st.markdown('<div class="rs-section">💾 Disk I/O Rate (MB/s)</div>', unsafe_allow_html=True)
+    st.markdown('<div class="rs-section"> Disk I/O Rate (MB/s)</div>', unsafe_allow_html=True)
     if not df.empty and "io_write_mb" in df.columns and PLOTLY_OK:
         fig_io = go.Figure()
         fig_io.add_trace(go.Scatter(
@@ -342,16 +342,16 @@ with c_io:
         fig_io.add_hline(y=30, line_dash="dot", line_color="#ea580c",
                          annotation_text="Burst threshold 30MB/s")
         fig_io.update_layout(height=220, margin=dict(l=20,r=20,t=10,b=20),
-                             plot_bgcolor="white", paper_bgcolor="white",
+                             plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
                              legend=dict(orientation="h", x=0, y=1.1))
-        fig_io.update_xaxes(showgrid=True, gridcolor="#f1f5f9")
-        fig_io.update_yaxes(showgrid=True, gridcolor="#f1f5f9")
+        fig_io.update_xaxes(showgrid=True, gridcolor="#334155")
+        fig_io.update_yaxes(showgrid=True, gridcolor="#334155")
         st.plotly_chart(fig_io, use_container_width=True)
     else:
         st.info("No I/O data yet.")
 
 with c_cpu:
-    st.markdown('<div class="rs-section">🖥️ CPU Usage %</div>', unsafe_allow_html=True)
+    st.markdown('<div class="rs-section"> CPU Usage %</div>', unsafe_allow_html=True)
     if not df.empty and "cpu_percent" in df.columns and PLOTLY_OK:
         fig_cpu = go.Figure()
         fig_cpu.add_trace(go.Scatter(
@@ -364,9 +364,9 @@ with c_cpu:
                           annotation_text="Spike threshold 40%")
         fig_cpu.update_layout(height=220, margin=dict(l=20,r=20,t=10,b=20),
                               yaxis=dict(range=[0,105]),
-                              plot_bgcolor="white", paper_bgcolor="white")
-        fig_cpu.update_xaxes(showgrid=True, gridcolor="#f1f5f9")
-        fig_cpu.update_yaxes(showgrid=True, gridcolor="#f1f5f9")
+                              plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")
+        fig_cpu.update_xaxes(showgrid=True, gridcolor="#334155")
+        fig_cpu.update_yaxes(showgrid=True, gridcolor="#334155")
         st.plotly_chart(fig_cpu, use_container_width=True)
     else:
         st.info("No CPU data yet.")
@@ -380,11 +380,11 @@ st.divider()
 c_corr, c_fi = st.columns([1, 1])
 
 with c_corr:
-    st.markdown('<div class="rs-section">🔗 Signal Correlation Flags</div>', unsafe_allow_html=True)
+    st.markdown('<div class="rs-section"> Signal Correlation Flags</div>', unsafe_allow_html=True)
 
     def corr_badge(label: str, active: bool) -> str:
         cls = "corr-on" if active else "corr-off"
-        icon = "🔴" if active else "🟢"
+        icon = "" if active else ""
         return f'<span class="corr-flag {cls}">{icon} {label}</span>'
 
     last_row = df.iloc[-1] if not df.empty else {}
@@ -397,7 +397,7 @@ with c_corr:
     flags_html += corr_badge("CPU Spike",         last_cpu > 40)
     st.markdown(flags_html, unsafe_allow_html=True)
 
-    st.markdown('<div class="rs-section" style="margin-top:16px">🚨 Active Alerts</div>',
+    st.markdown('<div class="rs-section" style="margin-top:16px"> Active Alerts</div>',
                 unsafe_allow_html=True)
     if not df_al.empty:
         ra = df_al[df_al["alert"] == "RANSOMWARE_ALERT"].tail(15).iloc[::-1]
@@ -406,12 +406,12 @@ with c_corr:
             ra_display["entropy"] = ra_display["entropy"].round(3)
             st.dataframe(ra_display, use_container_width=True, hide_index=True)
         else:
-            st.success("✅ No ransomware alerts")
+            st.success(" No ransomware alerts")
     else:
         st.info("No alert log.")
 
 with c_fi:
-    st.markdown('<div class="rs-section">📊 Feature Importance (RandomForest)</div>',
+    st.markdown('<div class="rs-section"> Feature Importance (RandomForest)</div>',
                 unsafe_allow_html=True)
     if ml_res and "feature_importance" in ml_res and PLOTLY_OK:
         fi = ml_res["feature_importance"]
@@ -424,12 +424,13 @@ with c_fi:
             marker_color=colors,
             text=[f"{v:.3f}" for v in vals],
             textposition="outside",
+            textfont=dict(color="#e2e8f0"),
         ))
         fig_fi.update_layout(height=320, margin=dict(l=10,r=60,t=10,b=20),
                              xaxis_title="Importance",
-                             plot_bgcolor="white", paper_bgcolor="white")
+                             plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")
         fig_fi.update_yaxes(autorange="reversed")
-        fig_fi.update_xaxes(showgrid=True, gridcolor="#f1f5f9")
+        fig_fi.update_xaxes(showgrid=True, gridcolor="#334155")
         st.plotly_chart(fig_fi, use_container_width=True)
     else:
         st.info("Train model first: `python ml/train_model.py`")
@@ -462,7 +463,7 @@ st.divider()
 # ═══════════════════════════════════════════════════════════════════════════════
 # Row 6: Forensics log
 # ═══════════════════════════════════════════════════════════════════════════════
-st.markdown('<div class="rs-section">🔍 Forensics Event Log</div>', unsafe_allow_html=True)
+st.markdown('<div class="rs-section"> Forensics Event Log</div>', unsafe_allow_html=True)
 if not df.empty:
     display_df = df.copy()
     if show_alerts_only:
@@ -476,7 +477,7 @@ if not df.empty:
 
     if not display_df.empty:
         show = display_df[cols_show].iloc[::-1].head(log_tail)
-        # Color-code rows — use background styling for alert type
+        # Color-code rows - use background styling for alert type
         st.dataframe(show, use_container_width=True, hide_index=True)
         csv_bytes = display_df[cols_show].to_csv(index=False).encode()
         st.download_button(
@@ -497,7 +498,7 @@ st.divider()
 # Row 7: ML performance (Table 4.1 for report Chapter 4)
 # ═══════════════════════════════════════════════════════════════════════════════
 if ml_res:
-    st.markdown('<div class="rs-section">🤖 ML Model Performance — Table 4.1 (Chapter 4)</div>',
+    st.markdown('<div class="rs-section"> ML Model Performance</div>',
                 unsafe_allow_html=True)
     mc = st.columns(7)
     for col, (k, lbl) in zip(mc, [

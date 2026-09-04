@@ -27,7 +27,6 @@ AGGREGATION STRATEGY:
   - Label: rows from ransomware sample directories → 1, benign → 0
   - Output column set matches backend/app.py FEATURE_COLS exactly
 
-Author: Vedansh Gupta | VIT Vellore
 """
 
 import os
@@ -96,17 +95,26 @@ def aggregate_window(group: pd.DataFrame, label: int) -> dict:
     # LBA variance — high variance = random access (typical of encryption sweep)
     lba_var = float(group["lba"].var()) if n > 1 else 0.0
 
-    # Simulate read rate as fraction of write (ransomware reads then encrypts)
-    read_mb  = write_mb * (0.95 if label == 1 else 0.40)   # heuristic ratio
+    entropy_max = float(np.max(ent)) if n > 0 else 0.0
+
+    # Simulate read rate realistically based on writes and entropy (not label)
+    # If entropy is high, it's likely encryption, meaning files are read before written
+    read_ratio = 0.95 if entropy_max > 7.0 else 0.40
+    read_mb  = write_mb * read_ratio
     rw_ratio = write_mb / (read_mb + write_mb + 1e-9)
 
-    # Simulate CPU % from write intensity (calibrated to RanSAP paper Fig. 3)
-    cpu_base  = 60 + 25 * min(write_mb / 50, 1.0) if label == 1 else 10 + write_mb * 2
+    # Simulate CPU % from write intensity and entropy operations (not label)
+    # High entropy operations require more CPU
+    cpu_base = 10 + write_mb * 2
+    if entropy_max > 7.0 and write_mb > 10:
+        cpu_base += 50
     cpu_noise = np.random.normal(0, 3)
     cpu       = float(np.clip(cpu_base + cpu_noise, 0, 100))
 
-    # Files modified in 3s — proxy: events per 3s window
-    mods_3s   = int(n * 3 / WINDOW_SEC) + (np.random.randint(1, 5) if label == 1 else 0)
+    # Files modified in 3s — proxy: events per 3s window + scaling for batch IO
+    mods_3s   = int(n * 3 / WINDOW_SEC)
+    if write_mb > 10 and entropy_max > 7.0:
+        mods_3s += np.random.randint(1, 5)
 
     # High-entropy file count — proxy from entropy distribution
     high_ent  = int((ent > 0.875).sum())    # 0.875 normalized = 7.0 bits

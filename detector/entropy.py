@@ -12,7 +12,6 @@ Changes over original entropy.py:
 Used by:  fingerprint.py, backend/app.py, monitor.py
 Dataset:  RanSAP stores normalized entropy (0–1). We match that convention.
 
-Author: Vedansh Gupta | VIT Vellore
 """
 
 import math

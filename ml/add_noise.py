@@ -22,5 +22,5 @@ df.loc[noise_indices, 'label'] = 1 - df.loc[noise_indices, 'label']
 # Save it back
 df.to_csv('data/dataset.csv', index=False)
 
-print(f"✅ Successfully injected realistic edge-cases into {num_noise} rows.")
+print(f" Successfully injected realistic edge-cases into {num_noise} rows.")
 print("Now run: python ml/train_model.py")

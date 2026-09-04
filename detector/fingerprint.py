@@ -25,7 +25,6 @@ Feature vector (matches ml/dataset.csv columns):
 Threat score formula (ensemble):
   score = 0.70 × P(ransomware | RF) + 0.30 × (1 − ISO_norm)
 
-Author: Vedansh Gupta | VIT Vellore
 Reference: Hirano et al., RanSAP (2022); RanSMAP (2024)
 """
 

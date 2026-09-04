@@ -12,7 +12,6 @@ Features extracted:
   cpu_percent          – instantaneous CPU % of the process
   cpu_sustained_spike  – True if CPU > threshold for > spike_duration_sec
 
-Author: Vedansh Gupta | VIT Vellore
 """
 
 import time

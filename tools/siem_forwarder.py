@@ -1,5 +1,5 @@
 """
-tools/siem_forwarder.py  (v3)
+tools/siem_forwarder.py  
 ==============================
 Structured SIEM-ready logging and alert forwarding.
 

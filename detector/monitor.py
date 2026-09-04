@@ -1,5 +1,5 @@
 """
-detector/monitor.py  (v3)
+detector/monitor.py  
 ==========================
 Live monitoring engine — upgraded to use BehavioralEngine multi-signal scoring.
 
@@ -164,7 +164,7 @@ class HoneypotHandler(FileSystemEventHandler):
             return
         fname = os.path.basename(event.src_path).lower()
         if fname in RANSOM_NOTE_NAMES:
-            log.critical("🔴 RANSOM NOTE CREATED: %s — late-stage ransomware IOC", event.src_path)
+            log.critical(" RANSOM NOTE CREATED: %s — late-stage ransomware IOC", event.src_path)
         self._process_event(event.src_path)
 
     def on_modified(self, event):
@@ -237,15 +237,15 @@ class HoneypotHandler(FileSystemEventHandler):
         print(f"  CPU       : {cpu:.1f}%")
         print(f"  Mods/3s   : {mod_count}  Renames: {rename_cnt}  ExtChg: {ext_cnt}")
         print(f"  High-ent  : {high_ent} files")
-        print(f"  ⚡ Engine : {alert.risk_score:.3f}  ML: {fp.threat_score:.3f}  -> [{final_severity}]")
+        print(f"   Engine : {alert.risk_score:.3f}  ML: {fp.threat_score:.3f}  -> [{final_severity}]")
         if alert.joint_entropy_io:
-            print("  🔗 CORRELATION: High entropy + High I/O")
+            print("   CORRELATION: High entropy + High I/O")
         if alert.joint_entropy_cpu:
-            print("  🔗 CORRELATION: High entropy + CPU spike")
+            print("   CORRELATION: High entropy + CPU spike")
         if forced_ext_change:
-            print("  🔴 EXTENSION CHANGE DETECTED")
+            print("   EXTENSION CHANGE DETECTED")
         if alert_type == "RANSOMWARE_ALERT":
-            print("  🚨 RANSOMWARE ALERT TRIGGERED")
+            print("   RANSOMWARE ALERT TRIGGERED")
 
         # ── Logging ───────────────────────────────────────────────────────────
         row = {
